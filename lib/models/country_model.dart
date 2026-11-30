@@ -1,8 +1,18 @@
 import 'dart:convert';
 
+/// Código de país de la tabla SISPRO "Pais" (ISO 3166-1 numérico): siempre
+/// texto de 3 dígitos con ceros a la izquierda (Brasil "076", Colombia "170").
+/// Acepta el valor viejo como entero (76) mientras la base migra a texto.
+String normalizeCountryCode(dynamic value) {
+  final raw = (value ?? '').toString().trim();
+  if (raw.isEmpty) return '';
+  return RegExp(r'^\d{1,3}$').hasMatch(raw) ? raw.padLeft(3, '0') : raw;
+}
+
 class CountryModel {
     final String tabla;
-    final int codigo;
+    /// Código de 3 dígitos ("076"). Ver [normalizeCountryCode].
+    final String codigo;
     final String nombre;
     final dynamic descripcion;
     final String habilitado;
@@ -31,7 +41,7 @@ class CountryModel {
 
     CountryModel copyWith({
         String? tabla,
-        int? codigo,
+        String? codigo,
         String? nombre,
         dynamic descripcion,
         String? habilitado,
@@ -64,7 +74,7 @@ class CountryModel {
 
     factory CountryModel.fromJson(Map<String, dynamic> json) => CountryModel(
         tabla: json["Tabla"],
-        codigo: json["Codigo"],
+        codigo: normalizeCountryCode(json["Codigo"]),
         nombre: json["Nombre"],
         descripcion: json["Descripcion"],
         habilitado: json["Habilitado"],

@@ -1,7 +1,10 @@
 import 'dart:convert';
 
+import 'country_model.dart';
+
 class DepartmentModel {
-    final int country;
+    /// Código del país de 3 dígitos ("170"). Ver [normalizeCountryCode].
+    final String country;
     final String tabla;
     final String codigo;
     final String nombre;
@@ -32,7 +35,7 @@ class DepartmentModel {
     });
 
     DepartmentModel copyWith({
-        int? country,
+        String? country,
         String? tabla,
         String? codigo,
         String? nombre,
@@ -70,7 +73,7 @@ class DepartmentModel {
         tabla: json["Tabla"],
         codigo: json["Codigo"],
         nombre: json["Nombre"],
-        country: json["Country"],
+        country: normalizeCountryCode(json["Country"]),
         descripcion: json["Descripcion"],
         habilitado: json["Habilitado"],
         aplicacion: json["Aplicacion"],
