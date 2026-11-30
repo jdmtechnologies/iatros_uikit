@@ -11,9 +11,9 @@ enum NotificationStatus {
   const NotificationStatus(this.value);
 
   String get label => switch (this) {
-    NotificationStatus.read => 'Leída',
-    NotificationStatus.unread => 'No leída',
-  };
+        NotificationStatus.read => 'Leída',
+        NotificationStatus.unread => 'No leída',
+      };
 }
 
 /// Roles de la empresa que pueden leer una notificación (`target_roles`).
@@ -22,18 +22,20 @@ enum NotificationTargetRole {
   all('ALL'),
   owner('OWNER'),
   doctor('DOCTOR'),
-  secretariat('SECRETARIAT');
+  secretariat('SECRETARIAT'),
+  biller('BILLER');
 
   final String value;
 
   const NotificationTargetRole(this.value);
 
   String get label => switch (this) {
-    NotificationTargetRole.all => 'Todos',
-    NotificationTargetRole.owner => 'Propietario',
-    NotificationTargetRole.doctor => 'Doctor',
-    NotificationTargetRole.secretariat => 'Secretariado',
-  };
+        NotificationTargetRole.all => 'Todos',
+        NotificationTargetRole.owner => 'Propietario',
+        NotificationTargetRole.doctor => 'Doctor',
+        NotificationTargetRole.secretariat => 'Secretariado',
+        NotificationTargetRole.biller => 'Facturador',
+      };
 
   /// Si un usuario con [rol] en la empresa entra en este destino.
   bool matches(RolUser rol) =>
@@ -58,14 +60,14 @@ enum NotificationCompanyScope {
   const NotificationCompanyScope(this.value);
 
   String get label => switch (this) {
-    NotificationCompanyScope.all => 'Todas las empresas',
-    NotificationCompanyScope.selected => 'Empresas seleccionadas',
-  };
+        NotificationCompanyScope.all => 'Todas las empresas',
+        NotificationCompanyScope.selected => 'Empresas seleccionadas',
+      };
 
   static NotificationCompanyScope fromValue(String? value) =>
       value == NotificationCompanyScope.selected.value
-      ? NotificationCompanyScope.selected
-      : NotificationCompanyScope.all;
+          ? NotificationCompanyScope.selected
+          : NotificationCompanyScope.all;
 }
 
 /// Qué hay detrás de la URL de una notificación (`url_type`). Define cómo se
@@ -81,10 +83,10 @@ enum NotificationMediaType {
   const NotificationMediaType(this.value);
 
   String get label => switch (this) {
-    NotificationMediaType.image => 'Imagen',
-    NotificationMediaType.video => 'Video',
-    NotificationMediaType.document => 'Documento',
-  };
+        NotificationMediaType.image => 'Imagen',
+        NotificationMediaType.video => 'Video',
+        NotificationMediaType.document => 'Documento',
+      };
 
   static NotificationMediaType? fromValue(String? value) {
     for (final type in values) {

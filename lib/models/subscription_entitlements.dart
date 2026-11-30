@@ -20,7 +20,8 @@ class SubscriptionEntitlements {
   /// Máximo de DOCTOR + OWNER. `null` = sin límite.
   final int? maxUsers;
 
-  /// Máximo de SECRETARIAT, PHARMACY_MANAGER, etc. `null` = sin límite.
+  /// Máximo de SECRETARIAT, PHARMACY_MANAGER, BILLER, etc. `null` = sin
+  /// límite.
   final int? maxCollaborators;
 
   final Set<SubscriptionModule> modules;
@@ -63,7 +64,8 @@ class SubscriptionEntitlements {
       maxMembers: null,
       maxUsers: composite.maxUsers,
       maxCollaborators: composite.maxCollaborators,
-      modules: composite.modules.isNotEmpty ? composite.modules : baseEnt.modules,
+      modules:
+          composite.modules.isNotEmpty ? composite.modules : baseEnt.modules,
       isComposite: true,
       hasPlan: true,
     );
@@ -136,7 +138,14 @@ class SubscriptionEntitlements {
   }
 
   /// ¿Queda cupo para algún rol? (para habilitar los botones de agregar).
-  bool canAddAnyMember({required int doctorCount, required int collaboratorCount}) =>
-      canAddMember(isDoctorRole: true, doctorCount: doctorCount, collaboratorCount: collaboratorCount) ||
-      canAddMember(isDoctorRole: false, doctorCount: doctorCount, collaboratorCount: collaboratorCount);
+  bool canAddAnyMember(
+          {required int doctorCount, required int collaboratorCount}) =>
+      canAddMember(
+          isDoctorRole: true,
+          doctorCount: doctorCount,
+          collaboratorCount: collaboratorCount) ||
+      canAddMember(
+          isDoctorRole: false,
+          doctorCount: doctorCount,
+          collaboratorCount: collaboratorCount);
 }
