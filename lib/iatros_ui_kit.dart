@@ -15,6 +15,7 @@ export 'models/user_model.dart';
 export 'models/gender_type.dart';
 export 'models/country_model.dart';
 export 'models/ethnicity_type.dart';
+export 'models/health_profession.dart';
 export 'models/department_model.dart';
 export 'models/user_record_model.dart';
 export 'models/announcement_model.dart';

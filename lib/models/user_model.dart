@@ -53,6 +53,12 @@ class UserModel {
   final String secondPhone;
   final String neighborhoodOrRuralSettlement;
 
+  /// Profesión (`users.profession`). `null` = legado = medicina.
+  final HealthProfession? profession;
+
+  /// Tarjeta profesional o registro RETHUS (`users.professional_card_number`).
+  final String professionalCardNumber;
+
   UserModel({
     this.id,
     this.gender,
@@ -100,6 +106,8 @@ class UserModel {
     this.residenceAreaCode = "",
     this.secondPhone = "",
     this.neighborhoodOrRuralSettlement = "",
+    this.profession,
+    this.professionalCardNumber = "",
   });
 
   UserModel copyWith({
@@ -149,6 +157,8 @@ class UserModel {
     String? residenceAreaCode,
     String? secondPhone,
     String? neighborhoodOrRuralSettlement,
+    HealthProfession? profession,
+    String? professionalCardNumber,
   }) =>
       UserModel(
         id: id ?? this.id,
@@ -202,6 +212,9 @@ class UserModel {
         residenceAreaCode: residenceAreaCode ?? this.residenceAreaCode,
         secondPhone: secondPhone ?? this.secondPhone,
         neighborhoodOrRuralSettlement: neighborhoodOrRuralSettlement ?? this.neighborhoodOrRuralSettlement,
+        profession: profession ?? this.profession,
+        professionalCardNumber:
+            professionalCardNumber ?? this.professionalCardNumber,
       );
 
   factory UserModel.fromJson(json) => UserModel(
@@ -269,6 +282,9 @@ class UserModel {
         residenceAreaCode: json["residence_area_code"] ?? "",
         secondPhone: json["second_phone"] ?? "",
         neighborhoodOrRuralSettlement: json["neighborhood_or_rural_settlement"] ?? "",
+        profession: healthProfessionFromString(json["profession"]?.toString()),
+        professionalCardNumber:
+            json["professional_card_number"]?.toString() ?? "",
       );
 
   factory UserModel.init() => UserModel(
@@ -317,6 +333,8 @@ class UserModel {
         residenceAreaCode: "",
         secondPhone: "",
         neighborhoodOrRuralSettlement: "",
+        profession: null,
+        professionalCardNumber: "",
       );
 
   Map<String, dynamic> toJson() {
@@ -415,6 +433,13 @@ class UserModel {
     if (signatureDocumentUrl.isNotEmpty) {
       data["signature_document_url"] = signatureDocumentUrl;
     }
+    // Solo si tienen valor: así no fallan los updates en bases sin la migración.
+    if (profession != null) {
+      data["profession"] = profession!.value;
+    }
+    if (professionalCardNumber.isNotEmpty) {
+      data["professional_card_number"] = professionalCardNumber;
+    }
     if (id != null && id!.isNotEmpty) {
       data["id"] = id;
     }
@@ -462,7 +487,9 @@ class UserModel {
         genderIdentity == other.genderIdentity &&
         disabilityCategory == other.disabilityCategory &&
         ethnicity == other.ethnicity &&
-        ethnicCommunity == other.ethnicCommunity;
+        ethnicCommunity == other.ethnicCommunity &&
+        profession == other.profession &&
+        professionalCardNumber == other.professionalCardNumber;
   }
 }
 
