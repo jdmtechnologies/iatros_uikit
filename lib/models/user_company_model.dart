@@ -1,10 +1,11 @@
-
 import 'package:iatros_uikit/models/company_model.dart';
 import 'package:iatros_uikit/models/user_model.dart';
 
 enum Status { ENABLED, DISABLED, DELETED }
 
-enum RolUser { OWNER, SECRETARIAT, DOCTOR, PHARMACY_MANAGER }
+/// BILLER ("Facturador"): colaborador que solo ve Facturación (emite
+/// facturas, RIPS y notas); no ve Agenda ni Pacientes.
+enum RolUser { OWNER, SECRETARIAT, DOCTOR, PHARMACY_MANAGER, BILLER }
 
 extension StatusExtension on Status {
   String get toName {
@@ -30,6 +31,8 @@ extension RolUserExtension on RolUser {
         return 'Doctor';
       case RolUser.PHARMACY_MANAGER:
         return 'Gestor de farmacia';
+      case RolUser.BILLER:
+        return 'Facturador';
     }
   }
 }
@@ -67,25 +70,26 @@ class UserCompanyModel {
     DateTime? createdAt,
     CompanyModel? company,
     bool? isDeleted,
-  }) => UserCompanyModel(
-    id: id ?? this.id,
-    user: user ?? this.user,
-    userId: userId ?? this.userId,
-    status: status ?? this.status,
-    rolUser: rolUser ?? this.rolUser,
-    company: company ?? this.company,
-    companyId: companyId ?? this.companyId,
-    createdAt: createdAt ?? this.createdAt,
-    isDeleted: isDeleted ?? this.isDeleted,
-  );
+  }) =>
+      UserCompanyModel(
+        id: id ?? this.id,
+        user: user ?? this.user,
+        userId: userId ?? this.userId,
+        status: status ?? this.status,
+        rolUser: rolUser ?? this.rolUser,
+        company: company ?? this.company,
+        companyId: companyId ?? this.companyId,
+        createdAt: createdAt ?? this.createdAt,
+        isDeleted: isDeleted ?? this.isDeleted,
+      );
 
   factory UserCompanyModel.init() => UserCompanyModel(
-    userId: "",
-    companyId: "",
-    status: Status.ENABLED,
-    createdAt: DateTime.now(),
-    rolUser: RolUser.SECRETARIAT,
-  );
+        userId: "",
+        companyId: "",
+        status: Status.ENABLED,
+        createdAt: DateTime.now(),
+        rolUser: RolUser.SECRETARIAT,
+      );
 
   factory UserCompanyModel.fromJson(Map<String, dynamic> json) =>
       UserCompanyModel(
@@ -95,7 +99,9 @@ class UserCompanyModel {
         user: json["users"] != null ? UserModel.fromJson(json["users"]) : null,
         status: generateStatus(json["status"]),
         rolUser: generateRolUser(json["rol_user"]),
-        company: json["company"] != null ? CompanyModel.fromJson(json["company"]) : null,
+        company: json["company"] != null
+            ? CompanyModel.fromJson(json["company"])
+            : null,
         createdAt: json["created_at"] != null
             ? DateTime.parse(json["created_at"])
             : DateTime.now(),
@@ -103,13 +109,13 @@ class UserCompanyModel {
       );
 
   Map<String, dynamic> toJson() => {
-    "user_id": userId,
-    "status": status.name,
-    "company_id": companyId,
-    "rol_user": rolUser.name,
-    "created_at": createdAt.toIso8601String(),
-    "is_deleted": isDeleted,
-  };
+        "user_id": userId,
+        "status": status.name,
+        "company_id": companyId,
+        "rol_user": rolUser.name,
+        "created_at": createdAt.toIso8601String(),
+        "is_deleted": isDeleted,
+      };
 }
 
 Status generateStatus(String item) {
@@ -124,5 +130,6 @@ RolUser generateRolUser(String? item) {
   if (item == RolUser.DOCTOR.name) return RolUser.DOCTOR;
   if (item == RolUser.SECRETARIAT.name) return RolUser.SECRETARIAT;
   if (item == RolUser.PHARMACY_MANAGER.name) return RolUser.PHARMACY_MANAGER;
+  if (item == RolUser.BILLER.name) return RolUser.BILLER;
   return RolUser.DOCTOR;
 }
