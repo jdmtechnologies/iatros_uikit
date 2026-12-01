@@ -5,7 +5,11 @@
 /// (ver iatros/supabase/sql/create_composite_subscription_configuration.sql).
 enum SubscriptionModule {
   saraIa('sara_ia', 'Sara IA'),
-  pharmacy('pharmacy', 'Farmacia');
+  pharmacy('pharmacy', 'Farmacia'),
+
+  /// Bandeja de facturación y Factura convencional (ver
+  /// iatros/supabase/sql/add_advanced_billing_and_company_features.sql).
+  advancedBilling('advanced_billing', 'Facturación avanzada');
 
   const SubscriptionModule(this.key, this.label);
 
