@@ -101,10 +101,18 @@ class SubscriptionEntitlements {
         modules = {SubscriptionModule.saraIa};
       case SubscriptionType.ipsAdvanced:
         max = 16;
-        modules = {SubscriptionModule.saraIa, SubscriptionModule.pharmacy};
+        modules = {
+          SubscriptionModule.saraIa,
+          SubscriptionModule.pharmacy,
+          SubscriptionModule.advancedBilling,
+        };
       case SubscriptionType.ipsInstitutional:
         max = null;
-        modules = {SubscriptionModule.saraIa, SubscriptionModule.pharmacy};
+        modules = {
+          SubscriptionModule.saraIa,
+          SubscriptionModule.pharmacy,
+          SubscriptionModule.advancedBilling,
+        };
       case null:
         return none;
     }
