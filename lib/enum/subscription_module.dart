@@ -9,7 +9,12 @@ enum SubscriptionModule {
 
   /// Bandeja de facturación y Factura convencional (ver
   /// iatros/supabase/sql/add_advanced_billing_and_company_features.sql).
-  advancedBilling('advanced_billing', 'Facturación avanzada');
+  advancedBilling('advanced_billing', 'Facturación avanzada'),
+
+  /// Sugerencias de la Res. 3280 (RPMS y materno perinatal) en la historia
+  /// clínica. Ningún plan lo trae por defecto: lo activa un root (ver
+  /// iatros/supabase/sql/create_rpms_3280.sql).
+  rpms3280('rpms_3280', 'Res. 3280');
 
   const SubscriptionModule(this.key, this.label);
 
