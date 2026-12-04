@@ -18,6 +18,8 @@ class UiMultiSelectDropdown<T> extends StatefulWidget {
   final bool isMultiselect;
   final List<T> selectedItems;
   final String Function(T) displayText;
+  final InlineSpan? Function(T)? labelSuffix;
+  final bool Function(T)? isOptionEnabled;
   final ValueChanged<List<T>> onChanged;
   final Future<void> Function(String)? onSearch;
   final Widget Function(T)? children;
@@ -42,6 +44,8 @@ class UiMultiSelectDropdown<T> extends StatefulWidget {
     required this.onChanged,
     this.isMultiselect = true,
     required this.displayText,
+    this.labelSuffix,
+    this.isOptionEnabled,
     required this.selectedItems,
     this.reverseSelectedOrder = false,
     this.focusNode,
@@ -131,10 +135,11 @@ class _UiMultiSelectDropdownState<T> extends State<UiMultiSelectDropdown<T>> {
         key == LogicalKeyboardKey.arrowUp) {
       if (count == 0) return KeyEventResult.handled;
       final delta = key == LogicalKeyboardKey.arrowDown ? 1 : -1;
-      setState(() {
-        _highlightedIndex = (_highlightedIndex + delta).clamp(0, count - 1);
-      });
-      _scrollToHighlighted(movingDown: delta > 0);
+      final nextIndex = _nextEnabledIndex(delta);
+      if (nextIndex != _highlightedIndex) {
+        setState(() => _highlightedIndex = nextIndex);
+        _scrollToHighlighted(movingDown: delta > 0);
+      }
       return KeyEventResult.handled;
     }
     if (event is KeyDownEvent &&
@@ -156,6 +161,23 @@ class _UiMultiSelectDropdownState<T> extends State<UiMultiSelectDropdown<T>> {
     return KeyEventResult.ignored;
   }
 
+  bool _isOptionEnabled(T option) =>
+      widget.isOptionEnabled?.call(option) ?? true;
+
+  int _nextEnabledIndex(int delta) {
+    if (_highlightedIndex < 0) {
+      return _filteredOptions.indexWhere(_isOptionEnabled);
+    }
+    for (
+      var index = _highlightedIndex + delta;
+      index >= 0 && index < _filteredOptions.length;
+      index += delta
+    ) {
+      if (_isOptionEnabled(_filteredOptions[index])) return index;
+    }
+    return _highlightedIndex;
+  }
+
   /// Hace scroll lo justo para que la opción resaltada se vea: al bajar la
   /// deja pegada al borde inferior; al subir, al superior.
   void _scrollToHighlighted({required bool movingDown}) {
@@ -175,6 +197,7 @@ class _UiMultiSelectDropdownState<T> extends State<UiMultiSelectDropdown<T>> {
   /// Selecciona o quita [option] (con un solo elemento si no es
   /// multiselección).
   void _toggle(T option) {
+    if (!_isOptionEnabled(option)) return;
     final newSelected = List<T>.from(widget.selectedItems);
     if (newSelected.contains(option)) {
       newSelected.remove(option);
@@ -224,6 +247,13 @@ class _UiMultiSelectDropdownState<T> extends State<UiMultiSelectDropdown<T>> {
     super.dispose();
   }
 
+  Widget _itemLabel(T item, TextStyle style) {
+    final text = widget.displayText(item);
+    final suffix = widget.labelSuffix?.call(item);
+    if (suffix == null) return Text(text, style: style);
+    return Text.rich(TextSpan(text: text, children: [suffix]), style: style);
+  }
+
   @override
   Widget build(BuildContext context) {
     final searchWords = _searchText
@@ -241,7 +271,10 @@ class _UiMultiSelectDropdownState<T> extends State<UiMultiSelectDropdown<T>> {
     // Las opciones pueden cambiar (búsqueda en el servidor, selección): el
     // resaltado no puede quedar fuera de la lista.
     if (_highlightedIndex >= filteredOptions.length) {
-      _highlightedIndex = filteredOptions.length - 1;
+      _highlightedIndex = filteredOptions.lastIndexWhere(_isOptionEnabled);
+    } else if (_highlightedIndex >= 0 &&
+        !_isOptionEnabled(filteredOptions[_highlightedIndex])) {
+      _highlightedIndex = -1;
     }
 
     const showDropdown = true;
@@ -355,12 +388,13 @@ class _UiMultiSelectDropdownState<T> extends State<UiMultiSelectDropdown<T>> {
                 itemCount: filteredOptions.length,
                 itemBuilder: (context, index) {
                   final option = filteredOptions[index];
+                  final enabled = _isOptionEnabled(option);
                   final isSelected = widget.selectedItems.contains(option);
                   final isHighlighted = index == _highlightedIndex;
 
                   return InkWell(
                     key: isHighlighted ? _highlightedKey : null,
-                    onTap: () => _toggle(option),
+                    onTap: enabled ? () => _toggle(option) : null,
                     child: Container(
                       padding: const EdgeInsets.only(
                         left: AppSpacing.paddingMD,
@@ -377,28 +411,14 @@ class _UiMultiSelectDropdownState<T> extends State<UiMultiSelectDropdown<T>> {
                         children: [
                           Checkbox(
                             value: isSelected,
-                            onChanged: (value) {
-                              final newSelected =
-                                  List<T>.from(widget.selectedItems);
-                              if (value == true) {
-                                if (widget.isMultiselect) {
-                                  newSelected.add(option);
-                                } else {
-                                  newSelected.clear();
-                                  newSelected.add(option);
-                                }
-                              } else {
-                                newSelected.remove(option);
-                              }
-                              widget.onChanged(newSelected);
-                            },
+                            onChanged: enabled ? (_) => _toggle(option) : null,
                             activeColor: AppColors.primary,
                           ),
                           const SizedBox(width: AppSpacing.sm),
                           Expanded(
-                            child: Text(
-                              widget.displayText(option),
-                              style: AppTypography.bodyMedium.copyWith(
+                            child: _itemLabel(
+                              option,
+                              AppTypography.bodyMedium.copyWith(
                                 fontWeight: isSelected
                                     ? FontWeight.w600
                                     : FontWeight.normal,
@@ -461,9 +481,9 @@ class _UiMultiSelectDropdownState<T> extends State<UiMultiSelectDropdown<T>> {
                         ),
                         const SizedBox(width: AppSpacing.sm),
                         Expanded(
-                          child: Text(
-                            widget.displayText(item),
-                            style: AppTypography.bodyMedium.copyWith(
+                          child: _itemLabel(
+                            item,
+                            AppTypography.bodyMedium.copyWith(
                               fontWeight: FontWeight.w600,
                               color: AppColors.primary,
                             ),
