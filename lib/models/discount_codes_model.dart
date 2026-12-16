@@ -25,7 +25,7 @@ class DiscountCodesModel {
         );
 
     factory DiscountCodesModel.fromJson(Map<String, dynamic> json) => DiscountCodesModel(
-        id: json["id"],
+        id: json["id"]?.toString() ?? "",
         code: json["code"],
         discount: json["discount"],
         createdAt: json["created_at"],
